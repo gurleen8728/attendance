@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Reports - AI System</title>
+    <link href="jsdelivr.net" rel="stylesheet">
+    <link href="jsdelivr.net" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+</head>
+<body class="bg-light">
+
+    <!-- Navbar Layout Match -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4 shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold d-flex align-items-center" href="/dashboard">
+                <i class="bi bi-cpu me-2 text-primary"></i> AI Attendance System
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/dashboard"><i class="bi bi-speedometer2 me-1"></i> Dashboard</a>
+                <a class="nav-link active" href="/report"><i class="bi bi-file-earmark-text me-1"></i> Logs Report</a>
+                <a class="btn btn-sm btn-outline-danger d-flex align-items-center gap-1 ms-3 px-3" href="/logout"><i class="bi bi-box-arrow-right"></i> Sign Out</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-2">
+        <div class="card shadow-sm border-0 mb-4 bg-white p-4">
+            <h4 class="fw-bold text-dark mb-4"><i class="bi bi-filter-square me-2 text-primary"></i>Filter Attendance Sheets</h4>
+            
+            <!-- 🆕 DYNAMIC LIVE DATE RANGE FILTER FORM LAYER -->
+            <form method="GET" action="/report" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold text-secondary">Start History Date</label>
+                    <input type="date" name="start_date" class="form-control" value="{{ start_date }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold text-secondary">End History Date</label>
+                    <input type="date" name="end_date" class="form-control" value="{{ end_date }}">
+                </div>
+                <div class="col-md-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-dark w-50 fw-semibold"><i class="bi bi-search me-1"></i> Filter Logs</button>
+                    <!-- 🆕 EXCEL DOWNLOAD BUTTON GATEWAY LINK -->
+                    <a href="/download-report?start_date={{ start_date }}&end_date={{ end_date }}" class="btn btn-success w-50 fw-semibold"><i class="bi bi-file-earmark-excel me-1"></i> Excel Download</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Sheet Report Table Grid -->
+        <div class="card shadow-sm border-0 bg-white p-4">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light text-secondary border-bottom">
+                        <tr>
+                            <th>Student Full Name</th>
+                            <th>Student ID Code</th>
+                            <th>Department Space</th>
+                            <th>Calender Date</th>
+                            <th>Time Stamp Log</th>
+                            <th>Status Metric</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for report in reports %}
+                        <tr>
+                            <td class="fw-bold text-dark">{{ report[0] }}</td>
+                            <td><span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-20 fw-semibold px-3 py-2">{{ report[1] }}</span></td>
+                            <td class="text-secondary fw-medium">{{ report[2] }}</td>
+                            <td class="text-muted fw-semibold">{{ report[3] }}</td>
+                            <!-- 🆕 DYNAMIC TIME SHOW LOGS -->
+                            <td class="text-muted">
+                                {% if report[4] == '00:00:00' %}
+                                    <span class="text-opacity-50 text-secondary small">Not Logged</span>
+                                {% else %}
+                                    <i class="bi bi-clock me-1 text-primary"></i> {{ report[4] }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if report[5] == 'Present' %}
+                                    <span class="badge bg-success px-3 py-2 fw-bold"><i class="bi bi-check-circle-fill"></i> Present</span>
+                                {% else %}
+                                    <span class="badge bg-danger px-3 py-2 fw-bold"><i class="bi bi-x-circle-fill"></i> Absent</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">Selected range me koi attendance logs historical parameters data nahi mila.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
